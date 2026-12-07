@@ -1,6 +1,16 @@
 /* Hospital Management System - Vanilla JS frontend (fetch API) */
 const API = '/api/v1/patients';
 
+/* ---------- dropdown options (edit these lists to add more) ---------- */
+const DOCTORS = [
+  'Dr. Anita Rao', 'Dr. Suresh Nayak', 'Dr. Kavya Hegde',
+  'Dr. Rajesh Shetty', 'Dr. Meghana Pai', 'Dr. Vinay Kamath'
+];
+const AILMENTS = [
+  'Type 2 Diabetes', 'Viral Fever', 'Hypertension', 'Migraine', 'Bronchitis',
+  'Asthma', 'Typhoid', 'Dengue', 'Pneumonia', 'Gastritis', 'Fracture'
+];
+
 const el = id => document.getElementById(id);
 const patientModal = new bootstrap.Modal(el('patientModal'));
 const deleteModal = new bootstrap.Modal(el('deleteModal'));
@@ -42,6 +52,48 @@ async function api(url, options = {}) {
   }
   return data;
 }
+
+/* ---------- dropdown helpers ---------- */
+function fillSelect(select, items, placeholder) {
+  select.innerHTML = `<option value="">${placeholder}</option>` +
+    items.map(i => `<option value="${esc(i)}">${esc(i)}</option>`).join('');
+}
+
+/** Select a value; if it is not in the list (older data), add it so nothing is lost. */
+function setSelect(select, value) {
+  if (value && ![...select.options].some(o => o.value === value)) {
+    select.add(new Option(value, value));
+  }
+  select.value = value || '';
+}
+
+fillSelect(el('assignedDoctor'), DOCTORS, 'Select doctor...');
+fillSelect(el('ailment'), AILMENTS, 'Select ailment...');
+fillSelect(el('repDoctor'), DOCTORS, 'Select doctor...');
+fillSelect(el('repAilment'), AILMENTS, 'Select ailment...');
+
+/* ---------- Patient Name: only letters (and single spaces between words) ----------
+   Invalid characters are blocked while typing, using event listeners. */
+const nameInput = el('patientName');
+
+// 1) Block a key before it is typed
+nameInput.addEventListener('keypress', e => {
+  if (e.ctrlKey || e.metaKey || e.key.length > 1) return;        // allow shortcuts, Enter, etc.
+  const isLetter = /^[A-Za-z]$/.test(e.key);
+  const isSpace = e.key === ' ';
+  const v = nameInput.value;
+  const badSpace = isSpace && (v.length === 0 || v.endsWith(' '));  // no leading / double space
+  if (!isLetter && !(isSpace && !badSpace)) e.preventDefault();
+});
+
+// 2) Clean anything that still gets in (paste, drag and drop, mobile keyboards)
+nameInput.addEventListener('input', () => {
+  const cleaned = nameInput.value
+    .replace(/[^A-Za-z ]/g, '')
+    .replace(/^\s+/, '')
+    .replace(/\s{2,}/g, ' ');
+  if (cleaned !== nameInput.value) nameInput.value = cleaned;
+});
 
 /* ---------- rendering ---------- */
 function genderBadge(g) {
@@ -104,14 +156,14 @@ el('btnRepDates').addEventListener('click', () => {
 });
 
 el('btnRepAilment').addEventListener('click', () => {
-  const ailment = el('repAilment').value.trim();
-  if (!ailment) return showToast('Enter an ailment keyword', 'info');
-  runReport('ailment', { ailment }, `Ailment contains "${ailment}"`);
+  const ailment = el('repAilment').value;
+  if (!ailment) return showToast('Select an ailment', 'info');
+  runReport('ailment', { ailment }, `Ailment: ${ailment}`);
 });
 
 el('btnRepDoctor').addEventListener('click', () => {
-  const doctor = el('repDoctor').value.trim();
-  if (!doctor) return showToast('Enter a doctor name', 'info');
+  const doctor = el('repDoctor').value;
+  if (!doctor) return showToast('Select a doctor', 'info');
   runReport('doctor', { doctor }, `Patients of ${doctor}`);
 });
 
@@ -123,7 +175,7 @@ el('btnClear').addEventListener('click', () => {
 el('doctorSummary').addEventListener('click', e => {
   const chip = e.target.closest('[data-doctor]');
   if (!chip) return;
-  el('repDoctor').value = chip.dataset.doctor;
+  setSelect(el('repDoctor'), chip.dataset.doctor);
   runReport('doctor', { doctor: chip.dataset.doctor }, `Patients of ${chip.dataset.doctor}`);
 });
 
@@ -133,6 +185,7 @@ const form = el('patientForm');
 function openForm(patient) {
   form.classList.remove('was-validated');
   el('formAlert').classList.add('d-none');
+  el('genderError').classList.remove('d-block');
   form.reset();
   el('admissionDate').max = todayISO();
   el('patientId').value = patient ? patient.patientId : '';
@@ -140,34 +193,40 @@ function openForm(patient) {
   if (patient) {
     el('patientName').value = patient.patientName;
     el('age').value = patient.age;
-    el('gender').value = patient.gender;
+    const radio = document.querySelector(`input[name="gender"][value="${patient.gender}"]`);
+    if (radio) radio.checked = true;
     el('admissionDate').value = patient.admissionDate;
-    el('ailment').value = patient.ailment;
-    el('assignedDoctor').value = patient.assignedDoctor;
+    setSelect(el('ailment'), patient.ailment);
+    setSelect(el('assignedDoctor'), patient.assignedDoctor);
   }
   patientModal.show();
 }
 
 el('btnAdd').addEventListener('click', () => openForm(null));
 
+// hide the gender error as soon as one radio button is chosen
+document.querySelectorAll('input[name="gender"]').forEach(r =>
+  r.addEventListener('change', () => el('genderError').classList.remove('d-block')));
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  nameInput.value = nameInput.value.trim();
+
+  const genderRadio = document.querySelector('input[name="gender"]:checked');
+  el('genderError').classList.toggle('d-block', !genderRadio);
+
   form.classList.add('was-validated');
-  if (!form.checkValidity()) return;
+  if (!form.checkValidity() || !genderRadio) return;
 
   const id = el('patientId').value;
   const payload = {
-    patientName: el('patientName').value.trim(),
+    patientName: nameInput.value,
     age: Number(el('age').value),
-    gender: el('gender').value,
+    gender: genderRadio.value,
     admissionDate: el('admissionDate').value,
-    ailment: el('ailment').value.trim(),
-    assignedDoctor: el('assignedDoctor').value.trim()
+    ailment: el('ailment').value,
+    assignedDoctor: el('assignedDoctor').value
   };
-  if (!payload.patientName || !payload.ailment || !payload.assignedDoctor) {
-    form.classList.add('was-validated');
-    return;
-  }
 
   el('btnSave').disabled = true;
   try {

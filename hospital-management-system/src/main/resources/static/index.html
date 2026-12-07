@@ -60,14 +60,14 @@
       <div class="col-md-6 col-lg-3">
         <label class="form-label small fw-semibold">Ailment</label>
         <div class="input-group">
-          <input type="text" class="form-control" id="repAilment" placeholder="e.g. fever">
+          <select class="form-select" id="repAilment" aria-label="Ailment"></select>
           <button class="btn btn-navy" id="btnRepAilment" title="Run report"><i class="bi bi-search"></i></button>
         </div>
       </div>
       <div class="col-md-6 col-lg-4">
         <label class="form-label small fw-semibold">Assigned Doctor</label>
         <div class="input-group">
-          <input type="text" class="form-control" id="repDoctor" placeholder="e.g. Dr. Anita Rao">
+          <select class="form-select" id="repDoctor" aria-label="Assigned doctor"></select>
           <button class="btn btn-navy" id="btnRepDoctor" title="Run report"><i class="bi bi-search"></i></button>
           <button class="btn btn-outline-teal" id="btnClear" title="Clear filters and show all"><i class="bi bi-x-circle"></i> Clear</button>
         </div>
@@ -114,39 +114,59 @@
           <div id="formAlert" class="alert alert-danger d-none" role="alert"></div>
           <input type="hidden" id="patientId">
           <div class="row g-3">
+
+            <!-- Patient Name: letters only (enforced by JavaScript event listeners) -->
             <div class="col-md-8">
               <label for="patientName" class="form-label">Patient Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="patientName" maxlength="100" required>
-              <div class="invalid-feedback">Patient name is required.</div>
+              <input type="text" class="form-control" id="patientName" maxlength="100"
+                     pattern="[A-Za-z]+( [A-Za-z]+)*" autocomplete="off" required>
+              <div class="invalid-feedback">Name is required and may contain only letters (A-Z, a-z).</div>
             </div>
+
             <div class="col-md-4">
               <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
               <input type="number" class="form-control" id="age" min="0" max="120" required>
               <div class="invalid-feedback">Age must be between 0 and 120.</div>
             </div>
+
+            <!-- Gender: radio buttons -->
             <div class="col-md-4">
-              <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
-              <select class="form-select" id="gender" required>
-                <option value="">Select...</option>
-                <option>Male</option><option>Female</option><option>Other</option>
-              </select>
-              <div class="invalid-feedback">Please select a gender.</div>
+              <label class="form-label d-block">Gender <span class="text-danger">*</span></label>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="gender" id="genderMale" value="Male" required>
+                <label class="form-check-label" for="genderMale">Male</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="gender" id="genderFemale" value="Female">
+                <label class="form-check-label" for="genderFemale">Female</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="gender" id="genderOther" value="Other">
+                <label class="form-check-label" for="genderOther">Other</label>
+              </div>
+              <div class="invalid-feedback" id="genderError">Please select a gender.</div>
             </div>
+
             <div class="col-md-4">
               <label for="admissionDate" class="form-label">Admission Date <span class="text-danger">*</span></label>
               <input type="date" class="form-control" id="admissionDate" required>
               <div class="invalid-feedback">Choose a valid admission date (not in the future).</div>
             </div>
+
+            <!-- Assigned Doctor: dropdown (options are filled by app.js) -->
             <div class="col-md-4">
               <label for="assignedDoctor" class="form-label">Assigned Doctor <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="assignedDoctor" maxlength="100" required>
-              <div class="invalid-feedback">Assigned doctor is required.</div>
+              <select class="form-select" id="assignedDoctor" required></select>
+              <div class="invalid-feedback">Please select a doctor.</div>
             </div>
+
+            <!-- Ailment: dropdown (options are filled by app.js) -->
             <div class="col-12">
               <label for="ailment" class="form-label">Ailment <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="ailment" maxlength="255" required>
-              <div class="invalid-feedback">Ailment is required.</div>
+              <select class="form-select" id="ailment" required></select>
+              <div class="invalid-feedback">Please select an ailment.</div>
             </div>
+
           </div>
         </div>
         <div class="modal-footer">

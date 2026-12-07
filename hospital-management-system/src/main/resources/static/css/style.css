@@ -60,6 +60,10 @@ body { background: var(--bg); color: var(--text); font-family: "Segoe UI", syste
 .modal-header-navy { background: var(--navy); color: #fff; border-bottom: 3px solid var(--teal); }
 .modal-content { border: 0; border-radius: 14px; overflow: hidden; }
 
+/* Radio buttons (gender) in teal */
+.form-check-input:checked { background-color: var(--teal); border-color: var(--teal); }
+.form-check-input:focus { border-color: var(--teal); box-shadow: 0 0 0 .2rem rgba(15,181,166,.2); }
+
 /* Toast */
 .toast.success { background: var(--teal-dark); color: #fff; }
 .toast.error { background: #c0392b; color: #fff; }

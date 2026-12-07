@@ -10,6 +10,7 @@ public class PatientDTO {
 
     @NotBlank(message = "Patient name is required")
     @Size(max = 100, message = "Patient name must be at most 100 characters")
+    @Pattern(regexp = "^[A-Za-z]+( [A-Za-z]+)*$", message = "Patient name must contain only letters")
     private String patientName;
 
     @NotNull(message = "Age is required")
