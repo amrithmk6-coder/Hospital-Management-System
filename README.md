@@ -6,4 +6,4 @@ Update : <img width="960" height="531" alt="Image3" src="https://github.com/user
 
 Delete: <img width="960" height="531" alt="Image4" src="https://github.com/user-attachments/assets/3001f564-1ff2-41b9-b537-9a651d77aec4" />
 
-Deployed link:https://hospital-management-system-production-8f88ac1c.up.railway.app/
+Deployed link: https://hospital-management-system-production-amrithmk.up.railway.app/
