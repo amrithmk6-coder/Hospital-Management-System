@@ -66,6 +66,8 @@ git add .
 git commit -m "Hospital Management System: Spring Boot REST API + Bootstrap UI"
 ```
 
+Cloud link: https://hospital-management-system-production-amrithmk.up.railway.app/
+
 ## Theme
 Dual colour: Deep Navy `#12355b` + Teal `#0fb5a6`.
 
