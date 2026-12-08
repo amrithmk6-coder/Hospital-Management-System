@@ -73,3 +73,13 @@ Dual colour: Deep Navy `#12355b` + Teal `#0fb5a6`.
 
 
 cloud link : hospital-management-system-production-amrithmk.up.railway.app
+
+<img width="960" height="531" alt="Image1" src="https://github.com/user-attachments/assets/70e0b7f7-a928-4186-a23e-459797a792b3" />
+
+<img width="960" height="499" alt="Image2" src="https://github.com/user-attachments/assets/bece8e03-452e-4a0f-ba45-73809d71fb00" />
+
+<img width="960" height="531" alt="Image3" src="https://github.com/user-attachments/assets/08fd43ce-c6b3-4cd7-bbdd-1f042f97e8a3" />
+
+<img width="960" height="531" alt="Image4" src="https://github.com/user-attachments/assets/ac94d8c7-ab3d-4d20-af86-c1bc78110858" />
+
+
